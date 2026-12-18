@@ -713,6 +713,33 @@ man tar
       <h3>3. What Broke &amp; What I Learned</h3>
       <p>At first, I typed <code>/recursive</code> directly into the Bash shell prompt and got <code>-bash: /recursive: No such file or directory</code> because Bash treats a leading <code>/</code> as a file path from root. I learned that <code>/keyword</code> only works inside an active <code>man</code> pager window (followed by <code>n</code> for next match and <code>q</code> to quit), and that <code>--help</code> gives a fast flag summary while <code>man</code> provides full explanations and examples.</p>
     </article>
+    <!-- ENTRY 1.7 -->
+    <article class="entry" data-category="foundation" data-focus="Phase 0 (Linux)">
+      <div class="meta">
+        <span class="badge badge-foundation">Phase 0 • Section 1.7</span>
+        <span class="status">[✓ COMPLETE]</span>
+      </div>
+      <h2>Text Editors: nano &amp; vim</h2>
+      <h3>1. Objective</h3>
+      <p>Creating and saving 20-line text files in both <code>nano</code> and <code>vim</code>, verifying line counts with <code>wc -l</code>, and editing files using <code>vim</code> modal navigation and commands.</p>
+      <h3>2. Commands Executed</h3>
+      <pre><code>nano nano_test.txt
+# Output: Wrote 20 lines of Linux notes, saved with Ctrl+O, and exited with Ctrl+X.
+
+wc -l nano_test.txt
+# Output: 20 nano_test.txt
+
+vim vim_test.txt
+# Output: Pressed 'i' to enter Insert mode, wrote 20 lines, pressed Esc, and saved/exited with :wq.
+
+wc -l vim_test.txt
+# Output: 20 vim_test.txt
+
+vim nano_test.txt
+# Output: Edited file in Normal mode using h/j/k/l navigation, deleted a line with dd, undid with u, jumped to bottom with G, appended a line with o, and saved with :wq.</code></pre>
+      <h3>3. What Broke &amp; What I Learned</h3>
+      <p>Unlike <code>nano</code> where you can type right away and see shortcuts at the bottom, <code>vim</code> starts in Normal mode where keys act as commands instead of text input. I learned to check the bottom-left for <code>-- INSERT --</code> before typing, hit <code>Esc</code> before running <code>:wq</code> or <code>:q!</code>, and use fast Normal-mode edits like <code>dd</code>, <code>u</code>, <code>G</code>, and <code>o</code>.</p>
+    </article>
 
 
   </main>
