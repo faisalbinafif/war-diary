@@ -740,6 +740,34 @@ vim nano_test.txt
       <h3>3. What Broke &amp; What I Learned</h3>
       <p>Unlike <code>nano</code> where you can type right away and see shortcuts at the bottom, <code>vim</code> starts in Normal mode where keys act as commands instead of text input. I learned to check the bottom-left for <code>-- INSERT --</code> before typing, hit <code>Esc</code> before running <code>:wq</code> or <code>:q!</code>, and use fast Normal-mode edits like <code>dd</code>, <code>u</code>, <code>G</code>, and <code>o</code>.</p>
     </article>
+    <!-- ENTRY 1.8 -->
+    <article class="entry" data-category="foundation" data-focus="Phase 0 (Linux)">
+      <div class="meta">
+        <span class="badge badge-foundation">Phase 0 • Section 1.8</span>
+        <span class="status">[✓ COMPLETE]</span>
+      </div>
+      <h2>Tab Completion, history, !! &amp; !$</h2>
+      <h3>1. Objective</h3>
+      <p>Speeding up terminal workflows using single and double <code>Tab</code> auto-completion across 50+ commands and paths, inspecting command logs with <code>history</code>, and reusing commands or arguments with <code>!!</code>, <code>!$</code>, and <code>Ctrl+R</code>.</p>
+      <h3>2. Commands Executed</h3>
+      <pre><code>cat /etc/shadow
+# Output: Permission denied
+
+sudo !!
+# Output: Expanded to 'sudo cat /etc/shadow' and displayed the file contents.
+
+mkdir -p ~/lab18/tab_practice/deep_folder
+cd !$
+# Output: Expanded '!$' to '~/lab18/tab_practice/deep_folder' and changed into the directory.
+
+history 20
+# Output: Listed the last 20 executed commands with line numbers; re-ran a command using !&lt;number&gt; and searched history with Ctrl+R.
+
+cat /etc/os-release
+# Output: Used partial typing + Tab (50+ completions across /etc, /var/log, and ~/lab*) and double-Tab to list multiple matches.</code></pre>
+      <h3>3. What Broke &amp; What I Learned</h3>
+      <p>Typing full directory paths manually slows down terminal work and causes typos. I learned that pressing <code>Tab</code> once completes unique commands or filenames, pressing <code>Tab</code> twice lists all matching options, <code>sudo !!</code> saves retyping privileged commands after a permission error, and <code>!$</code> grabs the final argument of the previous command.</p>
+    </article>
 
 
   </main>
