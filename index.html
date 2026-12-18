@@ -635,43 +635,43 @@ tail text1.txt
         system and kernel information in a single command.</p> -->
     </article>
 
-    <!-- ENTRY 1.5 -->
-    <!-- <article class="entry" data-category="foundation" data-focus="Phase 0 (Linux)">
+       <!-- ENTRY 1.5 -->
+    <article class="entry" data-category="foundation" data-focus="Phase 0 (Linux)">
       <div class="meta">
         <span class="badge badge-foundation">Phase 0 • Section 1.5</span>
         <span class="status">[✓ COMPLETE]</span>
       </div>
-
-      <h2>File Operations Commands</h2>
-
+      <h2>File Operations &amp; Directory Management</h2>
       <h3>1. Objective</h3>
-      <p>Using the file operations commands to create, copy, move, and delete files without using a GUI.</p>
-
+      <p>Recreating a multi-level folder tree from memory and organizing files across directories using <code>mkdir -p</code>, <code>touch</code>, <code>cp</code>, <code>mv</code>, <code>rm</code>, and <code>rm -rf</code> in the terminal without a GUI.</p>
       <h3>2. Commands Executed</h3>
-      <pre><code>cp
-# Output:
+      <pre><code>mkdir -p workspace/docs/archive workspace/app/assets
+# Output: Created the nested workspace directory structure (5 directories total).
 
-mv
-# Output: 
+touch workspace/guide.md workspace/index.html
+# Output: Created empty starter files inside workspace/.
 
-rm
-# Output: 
+cp workspace/guide.md workspace/docs/archive/guide_old.md
+# Output: Copied guide.md into docs/archive/ and renamed the copy to guide_old.md.
 
--rf
-# Output: 
+mv workspace/guide.md workspace/docs/
+# Output: Moved guide.md into the docs/ directory.
 
-mkdir
-# Output:
+mv workspace/index.html workspace/app/
+# Output: Moved index.html into the app/ directory.
 
-mkdir -p
-# Output:   
-</code></pre>
+tree workspace/
+# Output: Displayed the directory hierarchy showing 5 directories and 3 files.
 
+rm workspace/docs/archive/guide_old.md
+# Output: Deleted the single file guide_old.md from archive/.
+
+rm -rf workspace/
+# Output: Force-deleted the entire workspace directory and its remaining contents.</code></pre>
       <h3>3. What Broke &amp; What I Learned</h3>
-       <p>Adding <code>--version</code> to commands like <code>whoami</code> shows the version, package format, and
-        license. The <code>pwd</code> command prints the current working directory, and <code>uname -a</code> prints all
-        system and kernel information in a single command.</p> 
-    </article> -->
+      <p>When running <code>tree workspace/</code> to verify my work, I noticed <code>logo.png</code> was missing from <code>app/assets/</code> (showing 5 directories and 3 files instead of 4), which taught me to always double-check directory trees with <code>tree</code> before moving on. I also learned how <code>mkdir -p</code> builds nested paths in a single command, how <code>cp</code> and <code>mv</code> organize files across subdirectories, and how <code>rm</code> vs. <code>rm -rf</code> safely clean up single files and entire folder trees.</p>
+    </article>
+
 
   </main>
 
