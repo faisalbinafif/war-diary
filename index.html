@@ -768,6 +768,40 @@ cat /etc/os-release
       <h3>3. What Broke &amp; What I Learned</h3>
       <p>Typing full directory paths manually slows down terminal work and causes typos. I learned that pressing <code>Tab</code> once completes unique commands or filenames, pressing <code>Tab</code> twice lists all matching options, <code>sudo !!</code> saves retyping privileged commands after a permission error, and <code>!$</code> grabs the final argument of the previous command.</p>
     </article>
+    <!-- ENTRY 1.9 -->
+    <article class="entry" data-category="foundation" data-focus="Phase 0 (Linux)">
+      <div class="meta">
+        <span class="badge badge-foundation">Phase 0 • Section 1.9</span>
+        <span class="status">[✓ MILESTONE COMPLETE]</span>
+      </div>
+      <h2>Milestone: 30 Min Daily Work — Terminal Only, No Mouse</h2>
+      <h3>1. Objective</h3>
+      <p>Completed a 30-minute keyboard-only terminal workflow combining system reconnaissance, brace expansion, redirection, file inspection, <code>vim</code>/<code>nano</code> editing, directory cleanup, double-<code>Tab</code> completion, and <code>sudo !!</code> without using the mouse.</p>
+      <h3>2. Commands Executed</h3>
+      <pre><code>pwd &amp;&amp; whoami &amp;&amp; date &amp;&amp; uname -a
+# Output: /home/faisal/Desktop/projects/1.9-drills | faisal | Fri Dec 18 07:14:19 AM UTC 2026 | Linux Ubuntu 7.0.0-44-generic x86_64
+
+mkdir -p ~/s1_milestone/{recon,notes,backup,junk} &amp;&amp; cd ~/s1_milestone/notes/
+# Output: Created nested workspace via brace expansion and navigated into notes/ using Tab completion.
+
+touch file{1..5}.txt
+echo "=== SYSTEM RECON ===" &gt; file1.txt &amp;&amp; head -n 6 /etc/os-release &gt;&gt; file1.txt &amp;&amp; tail -n 10 /var/log/syslog &gt;&gt; file1.txt
+# Output: Populated file1.txt with Ubuntu 26.04.1 LTS release info and recent syslog entries; inspected with cat, head, and less.
+
+vim file2.txt &amp;&amp; nano file3.txt
+# Output: Created and edited notes in vim (Insert mode, dd, u, G, o, :wq) and wrote a checklist in nano (Ctrl+O, Ctrl+X).
+
+mv file3.txt ../recon/ &amp;&amp; rm -rf ../junk/
+# Output: Moved file3.txt to recon/ and removed junk/ directory recursively.
+
+ls /root/
+# Output: ls: cannot open directory '/root/': Permission denied
+
+sudo !!
+# Output: Expanded to 'sudo ls /root/' and listed: snap  vboxpostinstall.sh</code></pre>
+      <h3>3. What Broke &amp; What I Learned</h3>
+      <p>Three real CLI details stood out during the 30-minute drill: (1) chaining with <code>||</code> stops as soon as a command succeeds, whereas <code>&amp;&amp;</code> runs every step sequentially; (2) running <code>cd !$</code> right after brace expansion (<code>{recon,notes,backup,junk}</code>) passes all four paths to <code>cd</code> and triggers <code>too many arguments</code>; and (3) plain <code>rm</code> refuses to delete directories (<code>Is a directory</code>) until <code>rm -rf</code> is used. Operating strictly without a mouse made double-<code>Tab</code> completion and <code>sudo !!</code> second nature.</p>
+    </article>
 
 
   </main>
