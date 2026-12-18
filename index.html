@@ -671,6 +671,48 @@ rm -rf workspace/
       <h3>3. What Broke &amp; What I Learned</h3>
       <p>When running <code>tree workspace/</code> to verify my work, I noticed <code>logo.png</code> was missing from <code>app/assets/</code> (showing 5 directories and 3 files instead of 4), which taught me to always double-check directory trees with <code>tree</code> before moving on. I also learned how <code>mkdir -p</code> builds nested paths in a single command, how <code>cp</code> and <code>mv</code> organize files across subdirectories, and how <code>rm</code> vs. <code>rm -rf</code> safely clean up single files and entire folder trees.</p>
     </article>
+    <!-- ENTRY 1.6 -->
+    <article class="entry" data-category="foundation" data-focus="Phase 0 (Linux)">
+      <div class="meta">
+        <span class="badge badge-foundation">Phase 0 • Section 1.6</span>
+        <span class="status">[✓ COMPLETE]</span>
+      </div>
+      <h2>The man Page &amp; --help</h2>
+      <h3>1. Objective</h3>
+      <p>Navigating manual pages with <code>man</code>, searching inside pagers using <code>/</code>, and inspecting command flags with <code>--help</code> across 10 core Linux commands (<code>ls</code>, <code>cp</code>, <code>mv</code>, <code>rm</code>, <code>mkdir</code>, <code>cat</code>, <code>grep</code>, <code>find</code>, <code>chmod</code>, and <code>tar</code>).</p>
+      <h3>2. Commands Executed</h3>
+      <pre><code>man ls
+# Output: Opened the ls manual; searched /human-readable and found -h (--human-readable) to display sizes in K, M, or G.
+
+cp --help
+# Output: Listed quick usage flags; found -a (--archive) and -p (--preserve) to keep file attributes and timestamps.
+
+man mv
+# Output: Searched /no-clobber and found -n (--no-clobber) prevents overwriting an existing destination file.
+
+man rm
+# Output: Compared -i (prompts before every single file removal) vs. -I (prompts once before removing more than 3 files or recursively).
+
+mkdir --help
+# Output: Found -v (--verbose) prints a confirmation message for every directory created.
+
+man cat
+# Output: Found -n (--number) numbers all output lines.
+
+man grep
+# Output: Searched /invert and found -v (--invert-match) prints non-matching lines.
+
+man find
+# Output: Found -type filters search results by file type (e.g., -type f for files, -type d for directories).
+
+man chmod
+# Output: Found -R (--recursive) changes permissions on files and directories recursively.
+
+man tar
+# Output: Identified core archive flags: -c (create), -x (extract), -v (verbose), and -f (archive file).</code></pre>
+      <h3>3. What Broke &amp; What I Learned</h3>
+      <p>At first, I typed <code>/recursive</code> directly into the Bash shell prompt and got <code>-bash: /recursive: No such file or directory</code> because Bash treats a leading <code>/</code> as a file path from root. I learned that <code>/keyword</code> only works inside an active <code>man</code> pager window (followed by <code>n</code> for next match and <code>q</code> to quit), and that <code>--help</code> gives a fast flag summary while <code>man</code> provides full explanations and examples.</p>
+    </article>
 
 
   </main>
