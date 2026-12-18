@@ -1,4 +1,4 @@
-const CACHE = 'war-diary-v7';
+const CACHE = 'war-diary-v9';
 const ASSETS = ['./', './index.html', './entryTemplate.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
