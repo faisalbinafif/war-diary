@@ -1,0 +1,16 @@
+{
+  "name": "Zero to Zero-Day | War Diary",
+  "short_name": "War Diary",
+  "description": "Public proof log for the zero to zero-day path — Linux, labs, rooted machines.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#04090d",
+  "theme_color": "#05070a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

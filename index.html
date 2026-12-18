@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" type="image/png" href="WebsiteLogo.png">
+  <link rel="shortcut icon" type="image/png" href="WebsiteLogo.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>Zero to Zero-Day | War Diary</title>
+
+  <meta name="description" content="Public proof log for the zero to zero-day path — Linux, labs, rooted machines.">
+  <meta name="theme-color" content="#04090d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="War Diary">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <script>document.documentElement.classList.add('js');</script>
+
+  <style>
+    :root {
+      --bg: #04090d;
+      --panel: rgba(125, 225, 255, .028);
+      --panel-2: rgba(125, 225, 255, .055);
+      --line: rgba(125, 225, 255, .10);
+      --line-2: rgba(125, 225, 255, .20);
+      --text: #e4f1f8;
+      --muted: #8aa6b7;
+      --dim: #5b7684;
+      --cy: #4de3ff;
+      --cy-deep: #22b8d8;
+      --cy-dim: rgba(77, 227, 255, .12);
+      --cy-line: rgba(77, 227, 255, .32);
+      --amber: #ffc247;
+      --rose: #ff5c8a;
+      --r: 14px;
+      --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+      --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --pad: clamp(.9rem, 2.4vw, 2.5rem);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth
+    }
+
+    body {
+      margin: 0;
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: var(--sans);
+      color: var(--text);
+      background: var(--bg);
+      font-size: clamp(.92rem, 1.05vw, 1rem);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(1.5rem + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(70vw 45vw at 8% -8%, rgba(77, 227, 255, .11), transparent 62%),
+        radial-gradient(60vw 42vw at 95% 0%, rgba(34, 184, 216, .10), transparent 60%),
+        radial-gradient(80vw 60vw at 50% 108%, rgba(77, 227, 255, .05), transparent 65%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .5;
+      background-image:
+        linear-gradient(rgba(125, 225, 255, .024) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(125, 225, 255, .024) 1px, transparent 1px);
+      background-size: clamp(44px, 5vw, 68px) clamp(44px, 5vw, 68px);
+      -webkit-mask-image: radial-gradient(circle at 50% 12%, #000 0%, transparent 78%);
+      mask-image: radial-gradient(circle at 50% 12%, #000 0%, transparent 78%);
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 0 var(--pad)
+    }
+
+    ::selection {
+      background: rgba(77, 227, 255, .3);
+      color: #02121a
+    }
+
+    a {
+      color: var(--cy);
+      text-decoration: none;
+      border-bottom: 1px solid var(--cy-line);
+      transition: border-color .2s, color .2s
+    }
+
+    a:hover {
+      border-bottom-color: var(--cy)
+    }
+
+    /* top bar */
+    .bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(4, 9, 13, .8);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      backdrop-filter: blur(20px) saturate(150%);
+      border-bottom: 1px solid var(--line)
+    }
+
+    .bar-in {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: .55rem var(--pad);
+      display: flex;
+      align-items: center;
+      gap: clamp(.4rem, 1.4vw, .7rem)
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      border: 0;
+      flex: none;
+      min-width: 0
+    }
+
+    .mark {
+      width: clamp(28px, 7vw, 34px);
+      height: clamp(28px, 7vw, 34px);
+      border-radius: 9px;
+      object-fit: cover;
+      flex: none;
+      border: 1px solid var(--cy-line);
+      box-shadow: 0 0 18px rgba(77, 227, 255, .2)
+    }
+
+    .brand-txt {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+      min-width: 0
+    }
+
+    .brand-txt b {
+      font-size: clamp(.7rem, 2.2vw, .82rem);
+      letter-spacing: .14em;
+      font-weight: 600;
+      white-space: nowrap
+    }
+
+    .brand-txt span {
+      font: 500 .55rem/1 var(--mono);
+      letter-spacing: .22em;
+      color: var(--cy);
+      opacity: .85;
+      margin-top: 3px;
+      white-space: nowrap
+    }
+
+    .path {
+      font: 500 .7rem var(--mono);
+      color: var(--dim);
+      margin-left: .3rem;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .live {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      flex: none;
+      font: 600 .58rem var(--mono);
+      letter-spacing: .14em;
+      color: var(--cy)
+    }
+
+    .pulse {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--cy);
+      box-shadow: 0 0 10px var(--cy);
+      animation: pulse 2.4s ease-in-out infinite
+    }
+
+    @keyframes pulse {
+      50% {
+        opacity: .3
+      }
+    }
+
+    .search {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--panel);
+      transition: border-color .2s, box-shadow .2s;
+      flex: none
+    }
+
+    .search:focus-within {
+      border-color: var(--cy-line);
+      box-shadow: 0 0 0 3px rgba(77, 227, 255, .09)
+    }
+
+    .search button {
+      background: none;
+      border: 0;
+      color: var(--muted);
+      padding: .42rem .5rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      border-radius: 8px
+    }
+
+    .search button:hover {
+      color: var(--cy)
+    }
+
+    .search input {
+      width: 0;
+      opacity: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      outline: 0;
+      color: var(--text);
+      font: .76rem var(--mono);
+      transition: width .3s cubic-bezier(.4, 0, .2, 1), opacity .2s, padding .3s
+    }
+
+    .search.open input {
+      width: clamp(96px, 28vw, 230px);
+      opacity: 1;
+      padding: .4rem .6rem .4rem 0
+    }
+
+    .search.open {
+      border-color: var(--cy-line)
+    }
+
+    .prog {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: rgba(255, 255, 255, .05)
+    }
+
+    .prog i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--cy-deep), var(--cy));
+      box-shadow: 0 0 12px rgba(77, 227, 255, .6);
+      transition: width .12s linear
+    }
+
+    .tbtn {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      flex: none;
+      font: 600 .58rem var(--mono);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--panel);
+      padding: .45rem .6rem;
+      text-decoration: none;
+      transition: .18s
+    }
+
+    .tbtn:hover {
+      color: var(--cy);
+      border-color: var(--cy-line);
+      background: var(--cy-dim)
+    }
+
+    .tbtn svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round
+    }
+
+    @media (max-width:640px) {
+      .tbtn span {
+        display: none
+      }
+    }
+
+    /* hero */
+    .hero {
+      padding: clamp(1.8rem, 5vw, 4rem) 0 clamp(1.2rem, 3vw, 2rem)
+    }
+
+    .eyebrow {
+      font: 600 .6rem var(--mono);
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--cy);
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      margin-bottom: .9rem
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 22px;
+      height: 1px;
+      background: var(--cy-line);
+      flex: none
+    }
+
+    h1 {
+      margin: 0 0 .85rem;
+      font-size: clamp(1.75rem, 6vw, 4.1rem);
+      line-height: 1.02;
+      letter-spacing: -.035em;
+      font-weight: 700;
+      background: linear-gradient(102deg, #fff 6%, #d7f8ff 40%, #4de3ff 72%, #22b8d8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    h1 em {
+      font-style: normal;
+      display: block;
+      font-size: clamp(.6rem, 2.2vw, .6em);
+      letter-spacing: .26em;
+      font-weight: 500;
+      margin-top: .6rem;
+      -webkit-text-fill-color: var(--dim);
+      color: var(--dim)
+    }
+
+    .lede {
+      max-width: 78ch;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(.86rem, 1.1vw, 1rem)
+    }
+
+    .lede b {
+      color: var(--text);
+      font-weight: 600
+    }
+
+    .readouts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-top: clamp(1.1rem, 3vw, 1.8rem)
+    }
+
+    .ro {
+      display: flex;
+      align-items: baseline;
+      gap: .45rem;
+      padding: .4rem clamp(.6rem, 2vw, .8rem);
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      min-width: 0
+    }
+
+    .ro span {
+      font: 600 .55rem var(--mono);
+      letter-spacing: .18em;
+      color: var(--dim);
+      flex: none
+    }
+
+    .ro b {
+      font: 600 .74rem var(--mono);
+      color: var(--cy);
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .ro:nth-child(3) b {
+      color: var(--amber)
+    }
+
+    /* filters */
+    .filters {
+      display: flex;
+      gap: .4rem;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: .7rem 0 clamp(1rem, 3vw, 1.6rem);
+      border-bottom: 1px solid var(--line);
+      margin-bottom: clamp(1.2rem, 3vw, 2rem)
+    }
+
+    .chip {
+      font: 600 clamp(.68rem, 1.6vw, .74rem) var(--sans);
+      color: var(--muted);
+      cursor: pointer;
+      padding: .45rem clamp(.6rem, 2.4vw, .85rem);
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      transition: .18s;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center
+    }
+
+    .chip:hover {
+      color: var(--text);
+      border-color: var(--line-2);
+      background: var(--panel-2)
+    }
+
+    .chip.active {
+      color: #02121a;
+      background: var(--cy);
+      border-color: var(--cy);
+      box-shadow: 0 0 20px rgba(77, 227, 255, .24)
+    }
+
+    .chip:focus-visible,
+    .search button:focus-visible,
+    .copy:focus-visible,
+    .reset:focus-visible {
+      outline: 2px solid var(--cy);
+      outline-offset: 2px
+    }
+
+    /* entries — single full-width column */
+    #diary-feed {
+      width: 100%;
+      display: block
+    }
+
+    .entry {
+      position: relative;
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: clamp(1rem, 2.4vw, 2rem) clamp(1rem, 2.6vw, 2.4rem);
+      margin-bottom: .9rem;
+      overflow: hidden;
+      transition: border-color .22s, background .22s, box-shadow .22s, transform .22s
+    }
+
+    .entry::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, var(--cy), rgba(77, 227, 255, 0))
+    }
+
+    .entry[data-category="pentest"]::before {
+      background: linear-gradient(180deg, var(--amber), rgba(255, 194, 71, 0))
+    }
+
+    .entry[data-category="exploit"]::before {
+      background: linear-gradient(180deg, var(--rose), rgba(255, 92, 138, 0))
+    }
+
+    .entry:hover {
+      border-color: var(--line-2);
+      background: rgba(125, 225, 255, .04);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, .55)
+    }
+
+    .js .entry {
+      opacity: 0;
+      transform: translateY(12px)
+    }
+
+    .js .entry.in {
+      opacity: 1;
+      transform: none
+    }
+
+    .ehead {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      flex-wrap: wrap;
+      margin-bottom: .8rem
+    }
+
+    .badge {
+      font: 700 clamp(.55rem, 1.5vw, .6rem) var(--mono);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      padding: .28rem .55rem;
+      border-radius: 6px;
+      color: var(--cy);
+      background: var(--cy-dim);
+      border: 1px solid var(--cy-line)
+    }
+
+    .badge i {
+      font-style: normal;
+      opacity: .5;
+      padding: 0 .12rem
+    }
+
+    .entry[data-category="pentest"] .badge {
+      color: var(--amber);
+      background: rgba(255, 194, 71, .1);
+      border-color: rgba(255, 194, 71, .3)
+    }
+
+    .entry[data-category="exploit"] .badge {
+      color: var(--rose);
+      background: rgba(255, 92, 138, .1);
+      border-color: rgba(255, 92, 138, .3)
+    }
+
+    .status {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: .3rem;
+      font: 700 .55rem var(--mono);
+      letter-spacing: .12em;
+      color: var(--cy)
+    }
+
+    .status svg {
+      width: 11px;
+      height: 11px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none
+    }
+
+    .entry h2 {
+      margin: 0 0 .2rem;
+      font-size: clamp(1rem, 2.2vw, 1.5rem);
+      line-height: 1.3;
+      letter-spacing: -.018em;
+      font-weight: 600;
+      color: #f2fbff;
+      overflow-wrap: break-word
+    }
+
+    .entry h3 {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font: 600 clamp(.58rem, 1.6vw, .66rem) var(--mono);
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin: 1.35rem 0 .45rem
+    }
+
+    .entry h3 .n {
+      color: var(--cy);
+      opacity: .8;
+      flex: none
+    }
+
+    .entry h3::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+      min-width: 12px
+    }
+
+    .entry p {
+      margin: 0 0 .65rem;
+      color: #c2d5e0;
+      font-size: clamp(.86rem, 1.05vw, .96rem)
+    }
+
+    .entry strong {
+      color: #fff;
+      font-weight: 600
+    }
+
+    .entry ul {
+      margin: .3rem 0 .8rem;
+      padding-left: 1.05rem;
+      color: #c2d5e0;
+      font-size: clamp(.86rem, 1.05vw, .96rem)
+    }
+
+    .entry li {
+      margin-bottom: .25rem;
+      overflow-wrap: break-word
+    }
+
+    .entry li::marker {
+      color: var(--cy)
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: .86em
+    }
+
+    p code,
+    li code {
+      background: rgba(77, 227, 255, .08);
+      border: 1px solid rgba(77, 227, 255, .2);
+      color: #a6ecff;
+      padding: .08em .36em;
+      border-radius: 5px;
+      overflow-wrap: break-word
+    }
+
+    /* code blocks */
+    .code {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #020609;
+      margin: .55rem 0 .9rem;
+      max-width: 100%
+    }
+
+    .cbar {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      padding: .4rem .5rem .4rem .7rem;
+      background: rgba(125, 225, 255, .045);
+      border-bottom: 1px solid var(--line)
+    }
+
+    .cbar .dots {
+      display: flex;
+      gap: 4px;
+      flex: none
+    }
+
+    .cbar .dots i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--line-2)
+    }
+
+    .cbar .lang {
+      font: 600 .55rem var(--mono);
+      letter-spacing: .16em;
+      color: var(--dim);
+      text-transform: uppercase
+    }
+
+    .copy {
+      margin-left: auto;
+      font: 600 .56rem var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: none;
+      border: 1px solid var(--line);
+      padding: .3rem .5rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: .18s;
+      min-height: 26px
+    }
+
+    .copy:hover {
+      color: var(--cy);
+      border-color: var(--cy-line);
+      background: var(--cy-dim)
+    }
+
+    .copy.done {
+      color: var(--cy);
+      border-color: var(--cy-line)
+    }
+
+    pre {
+      margin: 0;
+      padding: .75rem clamp(.7rem, 2.5vw, 1.1rem);
+      overflow-x: auto;
+      font-size: clamp(.7rem, 2.3vw, .82rem);
+      line-height: 1.7;
+      color: #d5e6f0;
+      -webkit-overflow-scrolling: touch
+    }
+
+    pre code {
+      font-size: inherit
+    }
+
+    .cm {
+      color: #5d7d8c;
+      font-style: italic
+    }
+
+    /* empty state */
+    .empty {
+      display: none;
+      text-align: center;
+      padding: clamp(1.8rem, 6vw, 3.5rem) 1.2rem;
+      border: 1px dashed var(--line-2);
+      border-radius: var(--r);
+      background: var(--panel);
+      margin-bottom: 1rem
+    }
+
+    .empty .code-err {
+      font: 700 clamp(.6rem, 1.8vw, .7rem) var(--mono);
+      letter-spacing: .16em;
+      color: var(--amber);
+      margin-bottom: .55rem
+    }
+
+    .empty p {
+      color: var(--muted);
+      font-size: .88rem;
+      margin: 0 0 1rem
+    }
+
+    .reset {
+      font: 600 .7rem var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: var(--cy);
+      background: var(--cy-dim);
+      border: 1px solid var(--cy-line);
+      padding: .5rem .9rem;
+      border-radius: 8px;
+      transition: .18s;
+      min-height: 40px
+    }
+
+    .reset:hover {
+      background: var(--cy);
+      color: #02121a
+    }
+
+    /* footer */
+    footer {
+      margin-top: clamp(1.8rem, 5vw, 3.5rem);
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      flex-wrap: wrap
+    }
+
+    footer img {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      object-fit: cover;
+      opacity: .85;
+      flex: none
+    }
+
+    footer .ft {
+      font: 600 .55rem var(--mono);
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--dim)
+    }
+
+    footer .fr {
+      margin-left: auto;
+      font: 500 .66rem var(--mono);
+      color: var(--dim)
+    }
+
+    footer .fr b {
+      color: var(--cy);
+      font-weight: 600
+    }
+
+    /* ---------- responsive ---------- */
+    @media (max-width:820px) {
+      .path {
+        display: none
+      }
+    }
+
+    @media (max-width:560px) {
+      .brand-txt span {
+        display: none
+      }
+
+      .live {
+        font-size: .52rem;
+        letter-spacing: .1em
+      }
+
+      .readouts {
+        gap: .4rem
+      }
+
+      .filters {
+        gap: .35rem
+      }
+
+      .chip {
+        flex: 1 1 auto;
+        justify-content: center
+      }
+    }
+
+    @media (max-width:400px) {
+      :root {
+        --r: 12px
+      }
+
+      h1 {
+        letter-spacing: -.02em
+      }
+
+      .live {
+        display: none
+      }
+
+      .ro b {
+        font-size: .68rem
+      }
+
+      .entry h3 {
+        letter-spacing: .12em
+      }
+
+      footer .fr {
+        margin-left: 0;
+        width: 100%
+      }
+    }
+
+    @media (orientation:landscape) and (max-height:520px) {
+      .hero {
+        padding-top: 1.2rem
+      }
+
+      h1 {
+        font-size: clamp(1.5rem, 4.5vw, 2.2rem)
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      * {
+        animation: none !important;
+        transition: none !important
+      }
+
+      .js .entry {
+        opacity: 1;
+        transform: none
+      }
+
+      html {
+        scroll-behavior: auto
+      }
+    }
+
+    @media print {
+
+      .bar,
+      .filters,
+      .copy {
+        display: none
+      }
+
+      body {
+        background: #fff;
+        color: #111
+      }
+
+      .entry {
+        border: 1px solid #ccc;
+        box-shadow: none;
+        margin-bottom: .6rem
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="bar">
+    <div class="bar-in">
+      <a class="brand" href="./">
+        <img class="mark" src="WebsiteLogo.png" alt="">
+        <span class="brand-txt"><b>WAR DIARY</b><span>ZERO → ZERO-DAY</span></span>
+      </a>
+      <span class="path">root@faisal:~/zero-to-zeroday/war-diary</span>
+      <span class="live"><span class="pulse"></span>ACTIVE_LOG</span>
+      <a class="tbtn" href="entryTemplate.html" title="Entry templates">
+        <svg viewBox="0 0 24 24">
+          <path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3" />
+          <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />
+        </svg>
+        <span>templates</span>
+      </a>
+      <div class="search" id="search-wrapper">
+        <button type="button" id="search-toggle" aria-label="Toggle search" title="Search logs & commands">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+            stroke-linecap="round">
+            <circle cx="11" cy="11" r="7.5" />
+            <line x1="21" y1="21" x2="16.7" y2="16.7" />
+          </svg>
+        </button>
+        <input type="search" id="search-input" placeholder="grep logs…" oninput="applyAllFilters()">
+      </div>
+      <div class="prog"><i id="prog"></i></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+
+    <header class="hero">
+      <div class="eyebrow">Protocol // Zero to Zero-Day</div>
+      <h1>War Diary<em>Break things on purpose</em></h1>
+      <p class="lede"><b>80% doing, 20% reading.</b> Every lab, every broken service, every rooted box — logged in
+        public. Proof over certificates.</p>
+      <div class="readouts">
+        <div class="ro"><span>FOCUS</span><b id="current-focus">Phase 0 (Linux)</b></div>
+        <div class="ro"><span>LOGS</span><b id="entry-count">0</b></div>
+        <div class="ro"><span>ROOTED</span><b id="rooted-count">0</b></div>
+      </div>
+    </header>
+
+    <div class="filters">
+      <button class="chip active" onclick="filterEntries('all', this)">All logs</button>
+      <button class="chip" onclick="filterEntries('foundation', this)">Phases 0–2</button>
+      <button class="chip" onclick="filterEntries('pentest', this)">Phases 3–4</button>
+      <button class="chip" onclick="filterEntries('exploit', this)">Phases 5–10</button>
+    </div>
+
+    <main id="diary-feed">
+
+      <article class="entry" data-category="foundation" data-focus="Phase 0 (Linux)">
+        <div class="ehead">
+          <span class="badge">Phase 0 <i>•</i> Section 1.1</span>
+          <span class="status"><svg viewBox="0 0 24 24">
+              <path d="M4 12.5l5 5L20 6.5" />
+            </svg>Complete</span>
+        </div>
+        <h2>What is Linux? Kernel, distro, shell, GUI vs CLI</h2>
+
+        <h3><span class="n">01</span>Objective</h3>
+        <p>Installing VirtualBox and Linux OS on my laptop (<code>RIP</code>).</p>
+
+        <h3><span class="n">02</span>Commands &amp; Links</h3>
+        <p>No commands used. Installation and download links used:</p>
+        <ul>
+          <li>VirtualBox: <a href="https://www.virtualbox.org/" target="_blank" rel="noopener">virtualbox.org</a></li>
+          <li>VirtualBox Dependencies (MS Visual C++ Redistributables): <a
+              href="https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170"
+              target="_blank" rel="noopener">Microsoft Docs</a></li>
+          <li>LordOS Linux: <a href="https://lordos.org/" target="_blank" rel="noopener">lordos.org</a></li>
+        </ul>
+
+        <h3><span class="n">03</span>Root Cause &amp; Takeaway</h3>
+        <p>My laptop could not handle Ubuntu Desktop 26.10 LTS due to heavy resource usage, so I switched to LordOS
+          Linux, which runs smoothly inside VirtualBox.</p>
+        <p><strong>Linux</strong> is a family of open-source Unix-like operating systems built on the Linux kernel (the
+          core that manages hardware, memory, and processes). A <strong>distro</strong> (Ubuntu, Fedora, Debian)
+          combines the kernel + package manager + utilities into a full OS. The <strong>shell</strong> (Bash, Zsh) is
+          the command interpreter inside a terminal window. <strong>CLI</strong> is the text-based interface (universal
+          and scriptable), while <strong>GUI</strong> is the graphical layer (GNOME, KDE) on top of X11/Wayland.</p>
+      </article>
+
+      <article class="entry" data-category="foundation" data-focus="Phase 0 (Linux)">
+        <div class="ehead">
+          <span class="badge">Phase 0 <i>•</i> Section 1.2</span>
+          <span class="status"><svg viewBox="0 0 24 24">
+              <path d="M4 12.5l5 5L20 6.5" />
+            </svg>Complete</span>
+        </div>
+        <h2>The Terminal &amp; Prompt Anatomy</h2>
+
+        <h3><span class="n">01</span>Objective</h3>
+        <p>Using the terminal in the new Linux OS and running basic system commands.</p>
+
+        <h3><span class="n">02</span>Commands Executed</h3>
+        <div class="code">
+          <div class="cbar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">bash</span><button
+              class="copy" type="button">copy</button></div>
+          <pre><code>pwd
+# Output: /home/faisal
+
+whoami
+# Output: faisal
+
+date
+# Output: Thu Nov 19 12:54:32 IST 2026
+
+uname -a
+# Output: Linux Faisal-pc 6.12.115+deb13.1-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.115-2 (2026-11-01) x86_64 GNU/Linux</code></pre>
+        </div>
+
+        <h3><span class="n">03</span>What Broke &amp; What I Learned</h3>
+        <p>Adding <code>--version</code> to commands like <code>whoami</code> shows the version, package format, and
+          license. The <code>pwd</code> command prints the current working directory, and <code>uname -a</code> prints
+          all system and kernel information in a single command.</p>
+      </article>
+
+      <article class="entry" data-category="foundation" data-focus="Phase 0 (Linux)">
+        <div class="ehead">
+          <span class="badge">Phase 0 <i>•</i> Section 1.3</span>
+          <span class="status"><svg viewBox="0 0 24 24">
+              <path d="M4 12.5l5 5L20 6.5" />
+            </svg>Complete</span>
+        </div>
+        <h2>Navigation &amp; Basic Commands</h2>
+
+        <h3><span class="n">01</span>Objective</h3>
+        <p>Using the basic commands and navigate from one location to another without using a GUI.</p>
+
+        <h3><span class="n">02</span>Commands Executed</h3>
+        <div class="code">
+          <div class="cbar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">bash</span><button
+              class="copy" type="button">copy</button></div>
+          <pre><code>pwd
+# Output: /home/faisal
+
+ls
+# Output: ktop  Documents  Downloads  Music  Pictures  Public  Templates  Videos
+
+cd Downloads/
+# Output: Nothing is in the Downloads directory
+
+ls -al
+# Output:
+
+~
+# Output: bash: /home/faisal: Is a directory
+
+cd ..
+# Output: It returns to the home directory or previous directory</code></pre>
+        </div>
+
+        <h3><span class="n">03</span>What Broke &amp; What I Learned</h3>
+        <p>I isntalled Linux Mint in VMware software because Virtualbox bidirectional function is not working properly
+          and Ubuntu is not getting in installed in Virtualbox. I learned that the <code>pwd</code> command prints the
+          current working directory, and <code>ls</code> lists files and directories. The <code>cd</code> command
+          changes the current directory, and <code>..</code> moves up one level in the directory hierarchy.</p>
+      </article>
+
+      <article class="entry" data-category="foundation" data-focus="Phase 0 (Linux)">
+        <div class="ehead">
+          <span class="badge">Phase 0 <i>•</i> Section 1.4</span>
+          <span class="status"><svg viewBox="0 0 24 24">
+              <path d="M4 12.5l5 5L20 6.5" />
+            </svg>Complete</span>
+        </div>
+        <h2>File creation &amp; Reading Commands</h2>
+
+        <h3><span class="n">01</span>Objective</h3>
+        <p>Using the commands to creates five files and read them with three different commands using the terminal
+          without using a GUI.</p>
+
+        <h3><span class="n">02</span>Commands Executed</h3>
+        <div class="code">
+          <div class="cbar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">bash</span><button
+              class="copy" type="button">copy</button></div>
+          <pre><code>touch text1.txt
+# Output: Created an empty file named text1.txt
+
+echo "writing first line using 'cat' command" &gt; text1.txt
+# Output: used the 'cat' command to write a line in the text1.txt file
+
+cat text1.txt
+# Output: writing first line using 'cat' command
+
+less text1.txt
+# Output: The less command displays the contents of the text1.txt file in a scrollable view. You can navigate using the arrow keys, and press 'q' to exit.
+
+head text1.txt
+# Output: writing first line using 'cat' command (The head command shows the first 10 lines of the file, but since the file has only one line, it displays that line.)
+
+tail text1.txt
+# Output: writing first line using 'cat' command (This command shows the last 10 lines of the file, but since the file has only one line, it displays that line.)</code></pre>
+        </div>
+
+        <h3><span class="n">03</span>What Broke &amp; What I Learned</h3>
+        <p>I learned how to create and read files using various terminal commands which I wrote above. In this pracice I
+          have insalled VMware and Linux Mint on VMware.</p>
+      </article>
+
+      <article class="entry" data-category="foundation" data-focus="Phase 0 (Linux)">
+        <div class="ehead">
+          <span class="badge">Phase 0 <i>•</i> Section 1.5</span>
+          <span class="status"><svg viewBox="0 0 24 24">
+              <path d="M4 12.5l5 5L20 6.5" />
+            </svg>Complete</span>
+        </div>
+        <h2>File Operations &amp; Directory Management</h2>
+
+        <h3><span class="n">01</span>Objective</h3>
+        <p>Recreating a multi-level folder tree from memory and organizing files across directories using
+          <code>mkdir -p</code>, <code>touch</code>, <code>cp</code>, <code>mv</code>, <code>rm</code>, and
+          <code>rm -rf</code> in the terminal without a GUI.
+        </p>
+
+        <h3><span class="n">02</span>Commands Executed</h3>
+        <div class="code">
+          <div class="cbar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">bash</span><button
+              class="copy" type="button">copy</button></div>
+          <pre><code>mkdir -p workspace/docs/archive workspace/app/assets
+# Output: Created the nested workspace directory structure (5 directories total).
+
+touch workspace/guide.md workspace/index.html
+# Output: Created empty starter files inside workspace/.
+
+cp workspace/guide.md workspace/docs/archive/guide_old.md
+# Output: Copied guide.md into docs/archive/ and renamed the copy to guide_old.md.
+
+mv workspace/guide.md workspace/docs/
+# Output: Moved guide.md into the docs/ directory.
+
+mv workspace/index.html workspace/app/
+# Output: Moved index.html into the app/ directory.
+
+tree workspace/
+# Output: Displayed the directory hierarchy showing 5 directories and 3 files.
+
+rm workspace/docs/archive/guide_old.md
+# Output: Deleted the single file guide_old.md from archive/.
+
+rm -rf workspace/
+# Output: Force-deleted the entire workspace directory and its remaining contents.</code></pre>
+        </div>
+
+        <h3><span class="n">03</span>What Broke &amp; What I Learned</h3>
+        <p>When running <code>tree workspace/</code> to verify my work, I noticed <code>logo.png</code> was missing from
+          <code>app/assets/</code> (showing 5 directories and 3 files instead of 4), which taught me to always
+          double-check directory trees with <code>tree</code> before moving on. I also learned how <code>mkdir -p</code>
+          builds nested paths in a single command, how <code>cp</code> and <code>mv</code> organize files across
+          subdirectories, and how <code>rm</code> vs. <code>rm -rf</code> safely clean up single files and entire folder
+          trees.
+        </p>
+      </article>
+
+      <article class="entry" data-category="foundation" data-focus="Phase 0 (Linux)">
+        <div class="ehead">
+          <span class="badge">Phase 0 <i>•</i> Section 1.6</span>
+          <span class="status"><svg viewBox="0 0 24 24">
+              <path d="M4 12.5l5 5L20 6.5" />
+            </svg>Complete</span>
+        </div>
+        <h2>The man Page &amp; --help</h2>
+
+        <h3><span class="n">01</span>Objective</h3>
+        <p>Navigating manual pages with <code>man</code>, searching inside pagers using <code>/</code>, and inspecting
+          command flags with <code>--help</code> across 10 core Linux commands (<code>ls</code>, <code>cp</code>,
+          <code>mv</code>, <code>rm</code>, <code>mkdir</code>, <code>cat</code>, <code>grep</code>, <code>find</code>,
+          <code>chmod</code>, and <code>tar</code>).
+        </p>
+
+        <h3><span class="n">02</span>Commands Executed</h3>
+        <div class="code">
+          <div class="cbar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">bash</span><button
+              class="copy" type="button">copy</button></div>
+          <pre><code>man ls
+# Output: Opened the ls manual; searched /human-readable and found -h (--human-readable) to display sizes in K, M, or G.
+
+cp --help
+# Output: Listed quick usage flags; found -a (--archive) and -p (--preserve) to keep file attributes and timestamps.
+
+man mv
+# Output: Searched /no-clobber and found -n (--no-clobber) prevents overwriting an existing destination file.
+
+man rm
+# Output: Compared -i (prompts before every single file removal) vs. -I (prompts once before removing more than 3 files or recursively).
+
+mkdir --help
+# Output: Found -v (--verbose) prints a confirmation message for every directory created.
+
+man cat
+# Output: Found -n (--number) numbers all output lines.
+
+man grep
+# Output: Searched /invert and found -v (--invert-match) prints non-matching lines.
+
+man find
+# Output: Found -type filters search results by file type (e.g., -type f for files, -type d for directories).
+
+man chmod
+# Output: Found -R (--recursive) changes permissions on files and directories recursively.
+
+man tar
+# Output: Identified core archive flags: -c (create), -x (extract), -v (verbose), and -f (archive file).</code></pre>
+        </div>
+
+        <h3><span class="n">03</span>What Broke &amp; What I Learned</h3>
+        <p>At first, I typed <code>/recursive</code> directly into the Bash shell prompt and got
+          <code>-bash: /recursive: No such file or directory</code> because Bash treats a leading <code>/</code> as a
+          file path from root. I learned that <code>/keyword</code> only works inside an active <code>man</code> pager
+          window (followed by <code>n</code> for next match and <code>q</code> to quit), and that <code>--help</code>
+          gives a fast flag summary while <code>man</code> provides full explanations and examples.
+        </p>
+      </article>
+
+      <article class="entry" data-category="foundation" data-focus="Phase 0 (Linux)">
+        <div class="ehead">
+          <span class="badge">Phase 0 <i>•</i> Section 1.7</span>
+          <span class="status"><svg viewBox="0 0 24 24">
+              <path d="M4 12.5l5 5L20 6.5" />
+            </svg>Complete</span>
+        </div>
+        <h2>Text Editors: nano &amp; vim</h2>
+
+        <h3><span class="n">01</span>Objective</h3>
+        <p>Creating and saving 20-line text files in both <code>nano</code> and <code>vim</code>, verifying line counts
+          with <code>wc -l</code>, and editing files using <code>vim</code> modal navigation and commands.</p>
+
+        <h3><span class="n">02</span>Commands Executed</h3>
+        <div class="code">
+          <div class="cbar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">bash</span><button
+              class="copy" type="button">copy</button></div>
+          <pre><code>nano nano_test.txt
+# Output: Wrote 20 lines of Linux notes, saved with Ctrl+O, and exited with Ctrl+X.
+
+wc -l nano_test.txt
+# Output: 20 nano_test.txt
+
+vim vim_test.txt
+# Output: Pressed 'i' to enter Insert mode, wrote 20 lines, pressed Esc, and saved/exited with :wq.
+
+wc -l vim_test.txt
+# Output: 20 vim_test.txt
+
+vim nano_test.txt
+# Output: Edited file in Normal mode using h/j/k/l navigation, deleted a line with dd, undid with u, jumped to bottom with G, appended a line with o, and saved with :wq.</code></pre>
+        </div>
+
+        <h3><span class="n">03</span>What Broke &amp; What I Learned</h3>
+        <p>Unlike <code>nano</code> where you can type right away and see shortcuts at the bottom, <code>vim</code>
+          starts in Normal mode where keys act as commands instead of text input. I learned to check the bottom-left for
+          <code>-- INSERT --</code> before typing, hit <code>Esc</code> before running <code>:wq</code> or
+          <code>:q!</code>, and use fast Normal-mode edits like <code>dd</code>, <code>u</code>, <code>G</code>, and
+          <code>o</code>.
+        </p>
+      </article>
+
+      <article class="entry" data-category="foundation" data-focus="Phase 0 (Linux)">
+        <div class="ehead">
+          <span class="badge">Phase 0 <i>•</i> Section 1.8</span>
+          <span class="status"><svg viewBox="0 0 24 24">
+              <path d="M4 12.5l5 5L20 6.5" />
+            </svg>Complete</span>
+        </div>
+        <h2>Tab Completion, history, !! &amp; !$</h2>
+
+        <h3><span class="n">01</span>Objective</h3>
+        <p>Speeding up terminal workflows using single and double <code>Tab</code> auto-completion across 50+ commands
+          and paths, inspecting command logs with <code>history</code>, and reusing commands or arguments with
+          <code>!!</code>, <code>!$</code>, and <code>Ctrl+R</code>.
+        </p>
+
+        <h3><span class="n">02</span>Commands Executed</h3>
+        <div class="code">
+          <div class="cbar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">bash</span><button
+              class="copy" type="button">copy</button></div>
+          <pre><code>cat /etc/shadow
+# Output: Permission denied
+
+sudo !!
+# Output: Expanded to 'sudo cat /etc/shadow' and displayed the file contents.
+
+mkdir -p ~/lab18/tab_practice/deep_folder
+cd !$
+# Output: Expanded '!$' to '~/lab18/tab_practice/deep_folder' and changed into the directory.
+
+history 20
+# Output: Listed the last 20 executed commands with line numbers; re-ran a command using !&lt;number&gt; and searched history with Ctrl+R.
+
+cat /etc/os-release
+# Output: Used partial typing + Tab (50+ completions across /etc, /var/log, and ~/lab*) and double-Tab to list multiple matches.</code></pre>
+        </div>
+
+        <h3><span class="n">03</span>What Broke &amp; What I Learned</h3>
+        <p>Typing full directory paths manually slows down terminal work and causes typos. I learned that pressing
+          <code>Tab</code> once completes unique commands or filenames, pressing <code>Tab</code> twice lists all
+          matching options, <code>sudo !!</code> saves retyping privileged commands after a permission error, and
+          <code>!$</code> grabs the final argument of the previous command.
+        </p>
+      </article>
+
+      <article class="entry" data-category="foundation" data-focus="Phase 0 (Linux)">
+        <div class="ehead">
+          <span class="badge">Phase 0 <i>•</i> Section 1.9</span>
+          <span class="status"><svg viewBox="0 0 24 24">
+              <path d="M4 12.5l5 5L20 6.5" />
+            </svg>Milestone</span>
+        </div>
+        <h2>Milestone: 30 Min Daily Work — Terminal Only, No Mouse</h2>
+
+        <h3><span class="n">01</span>Objective</h3>
+        <p>Completed a 30-minute keyboard-only terminal workflow combining system reconnaissance, brace expansion,
+          redirection, file inspection, <code>vim</code>/<code>nano</code> editing, directory cleanup,
+          double-<code>Tab</code> completion, and <code>sudo !!</code> without using the mouse.</p>
+
+        <h3><span class="n">02</span>Commands Executed</h3>
+        <div class="code">
+          <div class="cbar"><span class="dots"><i></i><i></i><i></i></span><span class="lang">bash</span><button
+              class="copy" type="button">copy</button></div>
+          <pre><code>pwd &amp;&amp; whoami &amp;&amp; date &amp;&amp; uname -a
+# Output: /home/faisal/Desktop/projects/1.9-drills | faisal | Fri Dec 18 07:14:19 AM UTC 2026 | Linux Ubuntu 7.0.0-44-generic x86_64
+
+mkdir -p ~/s1_milestone/{recon,notes,backup,junk} &amp;&amp; cd ~/s1_milestone/notes/
+# Output: Created nested workspace via brace expansion and navigated into notes/ using Tab completion.
+
+touch file{1..5}.txt
+echo "=== SYSTEM RECON ===" &gt; file1.txt &amp;&amp; head -n 6 /etc/os-release &gt;&gt; file1.txt &amp;&amp; tail -n 10 /var/log/syslog &gt;&gt; file1.txt
+# Output: Populated file1.txt with Ubuntu 26.04.1 LTS release info and recent syslog entries; inspected with cat, head, and less.
+
+vim file2.txt &amp;&amp; nano file3.txt
+# Output: Created and edited notes in vim (Insert mode, dd, u, G, o, :wq) and wrote a checklist in nano (Ctrl+O, Ctrl+X).
+
+mv file3.txt ../recon/ &amp;&amp; rm -rf ../junk/
+# Output: Moved file3.txt to recon/ and removed junk/ directory recursively.
+
+ls /root/
+# Output: ls: cannot open directory '/root/': Permission denied
+
+sudo !!
+# Output: Expanded to 'sudo ls /root/' and listed: snap  vboxpostinstall.sh</code></pre>
+        </div>
+
+        <h3><span class="n">03</span>What Broke &amp; What I Learned</h3>
+        <p>Three real CLI details stood out during the 30-minute drill: (1) chaining with <code>||</code> stops as soon
+          as a command succeeds, whereas <code>&amp;&amp;</code> runs every step sequentially; (2) running
+          <code>cd !$</code> right after brace expansion (<code>{recon,notes,backup,junk}</code>) passes all four paths
+          to <code>cd</code> and triggers <code>too many arguments</code>; and (3) plain <code>rm</code> refuses to
+          delete directories (<code>Is a directory</code>) until <code>rm -rf</code> is used. Operating strictly without
+          a mouse made double-<code>Tab</code> completion and <code>sudo !!</code> second nature.
+        </p>
+      </article>
+
+    </main>
+
+    <div class="empty" id="no-results">
+      <div class="code-err">// ERR_0x00 · NO MATCHING LOGS</div>
+      <p>Zero entries match that phase filter or search query.</p>
+      <button type="button" class="reset" onclick="resetFilters()">Reset filters</button>
+    </div>
+
+    <footer>
+      <img src="WebsiteLogo.png" alt="">
+      <span class="ft">Public proof over certificates</span>
+      <span class="fr"><b id="ft-count">0</b> entries logged</span>
+    </footer>
+
+  </div>
+
+  <script>
+    let currentCategory = 'all';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateDashboardStats();
+      setupSearchToggle();
+      highlightCode();
+      setupCopy();
+      setupReveal();
+    });
+
+    function updateDashboardStats() {
+      const all = document.querySelectorAll('#diary-feed .entry');
+      document.getElementById('entry-count').textContent = all.length;
+      document.getElementById('ft-count').textContent = all.length;
+
+      if (all.length) {
+        const latest = all[all.length - 1];
+        const focus = latest.getAttribute('data-focus');
+        const badge = latest.querySelector('.badge')?.textContent || '';
+        document.getElementById('current-focus').textContent = focus || badge.split('•')[0].trim();
+      }
+
+      let rooted = 0;
+      all.forEach(e => { if (e.dataset.rooted === 'true' || e.textContent.includes('[ROOTED]')) rooted++; });
+      document.getElementById('rooted-count').textContent = rooted;
+    }
+
+    function setupSearchToggle() {
+      const wrapper = document.getElementById('search-wrapper');
+      const btn = document.getElementById('search-toggle');
+      const input = document.getElementById('search-input');
+
+      btn.addEventListener('click', () => {
+        if (wrapper.classList.toggle('open')) input.focus();
+        else { input.value = ''; applyAllFilters(); }
+      });
+
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { wrapper.classList.remove('open'); input.value = ''; applyAllFilters(); }
+      });
+    }
+
+    function filterEntries(category, btn) {
+      currentCategory = category;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      applyAllFilters();
+    }
+
+    function applyAllFilters() {
+      const q = document.getElementById('search-input').value.toLowerCase().trim();
+      let visible = 0;
+
+      document.querySelectorAll('#diary-feed .entry').forEach(entry => {
+        const okCat = currentCategory === 'all' || entry.dataset.category === currentCategory;
+        const okTxt = !q || entry.textContent.toLowerCase().includes(q);
+        const show = okCat && okTxt;
+        entry.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+
+      document.getElementById('no-results').style.display = visible ? 'none' : 'block';
+    }
+
+    function resetFilters() {
+      currentCategory = 'all';
+      document.querySelectorAll('.chip').forEach((c, i) => c.classList.toggle('active', i === 0));
+      const input = document.getElementById('search-input');
+      input.value = '';
+      document.getElementById('search-wrapper').classList.remove('open');
+      applyAllFilters();
+    }
+
+    function highlightCode() {
+      document.querySelectorAll('pre code').forEach(el => {
+        const lines = el.textContent.replace(/\n$/, '').split('\n');
+        el.innerHTML = lines.map(line => {
+          const esc = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          return /^\s*#/.test(line) ? '<span class="cm">' + esc + '</span>' : esc;
+        }).join('\n');
+      });
+    }
+
+    function setupCopy() {
+      document.querySelectorAll('.copy').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const code = btn.closest('.code').querySelector('code').textContent;
+          navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'copied';
+            btn.classList.add('done');
+            setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('done'); }, 1500);
+          });
+        });
+      });
+    }
+
+    function setupReveal() {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+      document.querySelectorAll('.entry').forEach(el => io.observe(el));
+    }
+
+    const prog = document.getElementById('prog');
+    addEventListener('scroll', () => {
+      const h = document.documentElement.scrollHeight - innerHeight;
+      prog.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + '%';
+    }, { passive: true });
+
+    if ('serviceWorker' in navigator) {
+      addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+    }
+  </script>
+</body>
+
+</html>
